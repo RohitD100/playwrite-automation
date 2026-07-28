@@ -1,19 +1,27 @@
 const { chromium } = require("playwright");
 
 async function createBrowser() {
+  const context = await chromium.launchPersistentContext("./browser-data", {
+    headless: false,
 
-    const browser = await chromium.launch({
-        headless: false
-    });
+    viewport: {
+      width: 1280,
+      height: 900,
+    },
 
-    const page = await browser.newPage();
+    slowMo: 50,
+  });
 
-    return {
-        browser,
-        page
-    };
+  const pages = context.pages();
+
+  const page = pages.length ? pages[0] : await context.newPage();
+
+  return {
+    context,
+    page,
+  };
 }
 
 module.exports = {
-    createBrowser
+  createBrowser,
 };
